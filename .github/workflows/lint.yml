@@ -11,14 +11,20 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  route:
+    uses: RISCfuture/ci-workflows/.github/workflows/minerva-route.yml@1.1.0
+    permissions:
+      contents: read
+
   swiftlint:
     name: Run SwiftLint
-    runs-on: macos-latest
+    needs: route
+    runs-on: ${{ fromJSON(needs.route.outputs.macos-latest) }}
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: SwiftyLab/setup-swift@v1.14.2
         with:
-          swift-version: "6.4"
+          swift-version: "6.4.2"
       # .swiftlint.yml's parent_config is a gist URL that SwiftLint fetches itself, and a slow or
       # unreachable gist fails the run. Fetching it here with retries, then pointing the config at
       # the local copy, takes the network out of the linter's path.
