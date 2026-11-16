@@ -13,12 +13,9 @@ concurrency:
 jobs:
   swiftlint:
     name: Run SwiftLint
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7.0.1
-      - uses: SwiftyLab/setup-swift@v1.14.2
-        with:
-          swift-version: "6.4"
       # .swiftlint.yml's parent_config is a gist URL that SwiftLint fetches itself, and a slow or
       # unreachable gist fails the run. Fetching it here with retries, then pointing the config at
       # the local copy, takes the network out of the linter's path.
@@ -26,11 +23,10 @@ jobs:
         run: |
           curl -fsSL --retry 3 --retry-delay 2 -o .swiftlint-parent.yml \
             'https://gist.githubusercontent.com/RISCfuture/c57d132e5e0160a768df1625e20ae3b8/raw/.swiftlint.yml'
-          sed -i '' 's|parent_config:.*|parent_config: .swiftlint-parent.yml|' .swiftlint.yml
-      - name: Install SwiftLint
-        run: brew install swiftlint
+          sed -i 's|^parent_config:.*|parent_config: .swiftlint-parent.yml|' .swiftlint.yml
+      # The SwiftLint image has no curl, so the runner fetches the config and the image lints.
       - name: Run SwiftLint
-        run: swiftlint --strict
+        run: docker run --rm -v "$PWD:$PWD" -w "$PWD" ghcr.io/realm/swiftlint:0.65.1 --strict
 
   swift-format:
     name: Run swift-format
