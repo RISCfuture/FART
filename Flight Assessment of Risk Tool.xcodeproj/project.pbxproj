@@ -933,7 +933,7 @@
 			repositoryURL = "https://github.com/getsentry/sentry-cocoa/";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 9.32.0;
+				minimumVersion = 9.36.0;
 			};
 		};
 		D066E3FECFE0A66C45B50FF1 /* XCRemoteSwiftPackageReference "MeasurementKit" */ = {
@@ -941,7 +941,7 @@
 			repositoryURL = "https://github.com/RISCfuture/MeasurementKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 1.2.0;
+				minimumVersion = 1.2.1;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */

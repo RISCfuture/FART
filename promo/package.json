@@ -8,5 +8,5 @@
   "dependencies": {
     "xcuipromokit": "github:RISCfuture/XCUIPromoKit#semver:^2.0.0&path:/tooling"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.25.1"
 }
