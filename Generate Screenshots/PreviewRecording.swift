@@ -20,8 +20,9 @@ final class PreviewRecording: XCTestCase {
   private static let tapLanding: TimeInterval = 0.3
 
   /// Off camera: strong wind, strong crosswind and mountains, less a recent WINGS phase, for 9.
+  /// In questionnaire order, since reaching each one only scrolls down.
   private static let openingAnswers = [
-    "strongWindsToggle", "strongCrosswindsToggle", "mountainousToggle", "wingsInLast6MoToggle"
+    "wingsInLast6MoToggle", "strongWindsToggle", "strongCrosswindsToggle", "mountainousToggle"
   ]
   /// 9 + 5 + 4 + 5 = 23.
   private static let climbToModerate = [

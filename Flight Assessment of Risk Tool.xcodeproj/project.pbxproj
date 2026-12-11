@@ -909,7 +909,7 @@
 			repositoryURL = "https://github.com/RISCfuture/XCUIPromoKit";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 2.0.0;
+				minimumVersion = 3.0.1;
 			};
 		};
 		015922592FCA2B45007FB6BB /* XCRemoteSwiftPackageReference "XCUITestKit" */ = {
