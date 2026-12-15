@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   route:
-    uses: RISCfuture/ci-workflows/.github/workflows/minerva-route.yml@1.1.0
+    uses: RISCfuture/ci-workflows/.github/workflows/minerva-route.yml@404aac45b615cb9e43e5b3cd14c38be4d23efafa
     permissions:
       contents: read
 
@@ -27,7 +27,7 @@ jobs:
       - name: Ensure iOS simulator runtime
         run: |
           VERSION=$(xcrun --sdk iphonesimulator --show-sdk-version)
-          if xcrun simctl list runtimes | grep -q "iOS ${VERSION}"; then
+          if [[ "$(xcrun simctl list runtimes)" == *"iOS ${VERSION}"* ]]; then
             echo "iOS ${VERSION} runtime already installed"
           else
             echo "iOS ${VERSION} runtime not found, downloading..."
