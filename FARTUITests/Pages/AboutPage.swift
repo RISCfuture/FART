@@ -1,40 +1,36 @@
-import XCTest
+import Testing
+import XCUIAutomation
 import XCUITestKit
 
 class AboutPage: BasePage {
 
-  func descriptionText() -> String {
+  func descriptionText() async throws -> String {
     let element = app.descendants(matching: .any)["aboutDescriptionText"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 10), "Description text not found")
+    try #require(await element.wait(timeout: 10), "Description text not found")
     return element.label
   }
 
-  func copyrightText() -> String {
+  func copyrightText() async throws -> String {
     let element = app.descendants(matching: .any)["aboutCopyrightText"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 10), "Copyright text not found")
+    try #require(await element.wait(timeout: 10), "Copyright text not found")
     return element.label
   }
 
-  func iconCreditsText() -> String {
+  func iconCreditsText() async throws -> String {
     let element = app.descendants(matching: .any)["aboutIconCreditsText"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 10), "Icon credits text not found")
+    try #require(await element.wait(timeout: 10), "Icon credits text not found")
     return element.label
   }
 
-  func moreInfoButtonLabel() -> String {
+  func moreInfoButtonLabel() async throws -> String {
     let element = app.descendants(matching: .any)["moreInfoButton"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 10), "More info button not found")
+    try #require(await element.wait(timeout: 10), "More info button not found")
     return element.label
   }
 
-  func viewSourceCodeButtonLabel() -> String {
+  func viewSourceCodeButtonLabel() async throws -> String {
     let element = app.descendants(matching: .any)["viewSourceCodeButton"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 10), "View source code button not found")
+    try #require(await element.wait(timeout: 10), "View source code button not found")
     return element.label
   }
 }

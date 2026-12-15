@@ -1,29 +1,28 @@
-import XCTest
+import Foundation
+import Testing
+import XCUIAutomation
 import XCUIPromoKit
 import XCUITestKit
 
-// swiftlint:disable prefer_nimble
 /// Captures the stills `promo/storyboard.json` sets as App Store screenshots and cuts the
 /// creative assets from. `promokit stills` runs it; anywhere else, the test skips.
 @MainActor
-final class StoreScreenshots: XCTestCase {
+@Suite
+final class StoreScreenshots {
   private var usesSplitView = false
 
-  override func setUp() async throws {
-    continueAfterFailure = false
-    try XCTSkipUnless(
-      ProcessInfo.processInfo.environment[PromoStill.directoryVariable] != nil,
-      "Only `promokit stills` captures the App Store stills."
-    )
-  }
+  @Test
+  func captureStills() async throws {
+    guard ProcessInfo.processInfo.environment[PromoStill.directoryVariable] != nil else {
+      try Test.cancel("Only `promokit stills` captures the App Store stills.")
+    }
 
-  func testCaptureStills() throws {
     let app = XCUIApplication()
     app.launchArguments = PromoLaunch(flags: ["UI-TESTING"]).arguments
     app.launch()
 
-    XCTAssert(app.buttons["ratingPicker"].waitForExistence(timeout: 10))
-    usesSplitView = !app.buttons["Results"].waitForExistence(timeout: 5)
+    try #require(await app.buttons["ratingPicker"].wait(timeout: 10))
+    usesSplitView = await !app.buttons["Results"].wait(timeout: 5)
     app.buttons["ratingPicker"].tap()
     app.buttons["ratingVFR"].tap()
     app.buttons["hoursPicker"].tap()
@@ -31,63 +30,62 @@ final class StoreScreenshots: XCTestCase {
 
     app.buttons["Questions"].firstMatch.tap()
     scrollToTop(in: app)
-    set(app: app, name: "lessThan50InTypeToggle", value: true)
-    set(app: app, name: "lessThan15InLast90Toggle", value: false)
-    set(app: app, name: "afterWorkToggle", value: true)
-    set(app: app, name: "lessThan8HrSleepToggle", value: true)
-    set(app: app, name: "dualInLast90Toggle", value: false)
-    set(app: app, name: "wingsInLast6MoToggle", value: true)
+    try await set(app: app, name: "lessThan50InTypeToggle", value: true)
+    try await set(app: app, name: "lessThan15InLast90Toggle", value: false)
+    try await set(app: app, name: "afterWorkToggle", value: true)
+    try await set(app: app, name: "lessThan8HrSleepToggle", value: true)
+    try await set(app: app, name: "dualInLast90Toggle", value: false)
+    try await set(app: app, name: "wingsInLast6MoToggle", value: true)
     scrollToTop(in: app)
-    Thread.sleep(forTimeInterval: 30)  // wait for Apple Intelligence banner to self-dismiss
+    try await Task.sleep(for: .seconds(30))  // wait for Apple Intelligence banner to self-dismiss
     try capture(.questions)
 
-    set(app: app, name: "ifrCurrentToggle", value: false)
-    set(app: app, name: "nightToggle", value: false)
-    set(app: app, name: "strongWindsToggle", value: false)
-    set(app: app, name: "strongCrosswindsToggle", value: false)
-    set(app: app, name: "mountainousToggle", value: false)
+    try await set(app: app, name: "ifrCurrentToggle", value: false)
+    try await set(app: app, name: "nightToggle", value: false)
+    try await set(app: app, name: "strongWindsToggle", value: false)
+    try await set(app: app, name: "strongCrosswindsToggle", value: false)
+    try await set(app: app, name: "mountainousToggle", value: false)
 
-    set(app: app, name: "nontoweredToggle", value: false)
-    set(app: app, name: "shortRunwayToggle", value: false)
-    set(app: app, name: "wetOrSoftFieldToggle", value: false)
-    set(app: app, name: "runwayObstaclesToggle", value: false)
+    try await set(app: app, name: "nontoweredToggle", value: false)
+    try await set(app: app, name: "shortRunwayToggle", value: false)
+    try await set(app: app, name: "wetOrSoftFieldToggle", value: false)
+    try await set(app: app, name: "runwayObstaclesToggle", value: false)
 
-    let flightTypePicker = app.collectionViews.firstMatch.makeVisible(
-      element: app.buttons["flightTypePicker"]
+    let flightTypePicker = try #require(
+      await app.collectionViews.firstMatch.makeVisible(element: app.buttons["flightTypePicker"])
     )
-    XCTAssertNotNil(flightTypePicker)
-    flightTypePicker!.tap()
+    flightTypePicker.tap()
     app.buttons["flightTypeVFR"].tap()
 
-    set(app: app, name: "vfrCeilingUnder3000Toggle", value: false)
-    set(app: app, name: "vfrVisibilityUnder5Toggle", value: false)
-    set(app: app, name: "vfrFlightPlanToggle", value: false)
-    set(app: app, name: "vfrFlightFollowingToggle", value: false)
-    set(app: app, name: "noDestWxToggle", value: false)
+    try await set(app: app, name: "vfrCeilingUnder3000Toggle", value: false)
+    try await set(app: app, name: "vfrVisibilityUnder5Toggle", value: false)
+    try await set(app: app, name: "vfrFlightPlanToggle", value: false)
+    try await set(app: app, name: "vfrFlightFollowingToggle", value: false)
+    try await set(app: app, name: "noDestWxToggle", value: false)
 
-    showResults(in: app, expecting: "LOW RISK")
+    try await showResults(in: app, expecting: "LOW RISK")
     try capture(.resultsLowRisk)
 
     app.buttons["Questions"].firstMatch.tap()
     scrollToTop(in: app)
-    set(app: app, name: "nightToggle", value: true)
-    set(app: app, name: "strongWindsToggle", value: true)
-    set(app: app, name: "strongCrosswindsToggle", value: true)
+    try await set(app: app, name: "nightToggle", value: true)
+    try await set(app: app, name: "strongWindsToggle", value: true)
+    try await set(app: app, name: "strongCrosswindsToggle", value: true)
 
-    showResults(in: app, expecting: "MODERATE RISK")
+    try await showResults(in: app, expecting: "MODERATE RISK")
     try capture(.resultsModerateRisk)
 
     app.buttons["Questions"].firstMatch.tap()
     scrollToTop(in: app)
-    set(app: app, name: "nontoweredToggle", value: true)
-    set(app: app, name: "shortRunwayToggle", value: true)
-    set(app: app, name: "wetOrSoftFieldToggle", value: true)
-    set(app: app, name: "runwayObstaclesToggle", value: true)
+    try await set(app: app, name: "nontoweredToggle", value: true)
+    try await set(app: app, name: "shortRunwayToggle", value: true)
+    try await set(app: app, name: "wetOrSoftFieldToggle", value: true)
+    try await set(app: app, name: "runwayObstaclesToggle", value: true)
 
-    showResults(in: app, expecting: "HIGH RISK")
+    try await showResults(in: app, expecting: "HIGH RISK")
     try capture(.resultsHighRisk)
 
-    showPilotProfile(in: app)
+    try await showPilotProfile(in: app)
     try capture(.pilot)
   }
 
@@ -95,28 +93,28 @@ final class StoreScreenshots: XCTestCase {
   /// questionnaire, so it leaves out the questionnaire on its own.
   private func capture(_ shot: Shot) throws {
     guard !(usesSplitView && shot == .questions) else { return }
-    try PromoStill.capture(shot.rawValue, in: self)
+    try PromoStill.capture(shot.rawValue)
   }
 
   /// Shows the Pilot Profile, its score badge carrying the questionnaire's high-risk total.
-  private func showPilotProfile(in app: XCUIApplication) {
+  private func showPilotProfile(in app: XCUIApplication) async throws {
     scrollToTop(in: app)
     app.buttons["Pilot"].firstMatch.tap()
-    XCTAssert(
-      app.buttons["ratingPicker"].waitForExistence(timeout: 10),
+    try #require(
+      await app.buttons["ratingPicker"].wait(timeout: 10),
       "Pilot Profile is not on screen"
     )
   }
 
   /// Sets a toggle, failing the test if it does not take. A lost tap would otherwise go unnoticed
   /// and skew every score that follows it.
-  private func set(app: XCUIApplication, name: String, value: Bool) {
-    let control = app.collectionViews.firstMatch.makeVisible(element: app.switches[name])
-    XCTAssertNotNil(control, "\(name) is not in the questionnaire")
-    XCTAssert(
-      control!.setSwitch(to: value, in: app),
-      "\(name) did not switch \(value ? "on" : "off")"
+  private func set(app: XCUIApplication, name: String, value: Bool) async throws {
+    let control = try #require(
+      await app.collectionViews.firstMatch.makeVisible(element: app.switches[name]),
+      "\(name) is not in the questionnaire"
     )
+    let didSet = await control.setSwitch(to: value, in: app)
+    try #require(didSet, "\(name) did not switch \(value ? "on" : "off")")
   }
 
   /// Brings the results on screen and waits for the risk level the caller expects, so a
@@ -126,29 +124,29 @@ final class StoreScreenshots: XCTestCase {
   /// split view's detail column, where there is no tab to tap. Scrolling the questionnaire
   /// minimizes the tab bar, so the tab only becomes reachable again after scrolling back to the
   /// top.
-  private func showResults(in app: XCUIApplication, expecting riskLevel: String) {
+  private func showResults(in app: XCUIApplication, expecting riskLevel: String) async throws {
     scrollToTop(in: app)
 
     let riskLevelText = app.staticTexts["riskLevelText"]
     let resultsTab = app.buttons["Results"]
-    if resultsTab.waitForExistence(timeout: ScaledTimeouts.short) {
+    if await resultsTab.wait(timeout: ScaledTimeouts.short) {
       // The tab bar is one of the translucent bars that can swallow a plain tap, so escalate
       // until the results actually render.
-      resultsTab.firstMatch.tap(
+      await resultsTab.firstMatch.tap(
         untilExists: riskLevelText,
         using: XCUIElement.TapStrategy.escalating
       )
     }
 
-    XCTAssert(riskLevelText.waitForExistence(timeout: 5), "Results are not on screen")
+    try #require(await riskLevelText.wait(timeout: 5), "Results are not on screen")
 
-    let settled = expectation(
-      for: NSPredicate(format: "label == %@", riskLevel),
-      evaluatedWith: riskLevelText
+    let settled = await riskLevelText.waitFor(
+      NSPredicate(format: "label == %@", riskLevel),
+      timeout: 10
     )
-    wait(for: [settled], timeout: 10)
+    try #require(settled, "The risk level never became \(riskLevel)")
 
-    Thread.sleep(forTimeInterval: 2)  // let the gauge finish sweeping to the score
+    try await Task.sleep(for: .seconds(2))  // let the gauge finish sweeping to the score
   }
 
   /// Scrolls the questionnaire back to its top.
@@ -172,4 +170,3 @@ final class StoreScreenshots: XCTestCase {
     case pilot
   }
 }
-// swiftlint:enable prefer_nimble

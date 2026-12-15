@@ -1,9 +1,9 @@
 import Foundation
-import XCTest
+import Testing
+import XCUIAutomation
 import XCUIPromoKit
 import XCUITestKit
 
-// swiftlint:disable prefer_nimble
 /// Plays the App Store preview's script while `promokit record risk-loop` films the simulator.
 ///
 /// The take keeps each stretch worth showing (a held shot, a tap and its effect) and files it
@@ -13,7 +13,8 @@ import XCUITestKit
 /// on screen. Points are for a VFR pilot with over 100 hours: low up to 20, moderate to 25, high
 /// from 26.
 @MainActor
-final class PreviewRecording: XCTestCase {
+@Suite
+struct PreviewRecording {
   private static let tapSettle: TimeInterval = 0.6
   private static let tabSettle: TimeInterval = 1.2
   private static let resultsSettle: TimeInterval = 1.6
@@ -31,48 +32,45 @@ final class PreviewRecording: XCTestCase {
   /// 23 + 3 = 26.
   private static let tipIntoHigh = ["lessThan15InLast90Toggle"]
 
-  private var app: XCUIApplication!
-  private var take: PromoTake!
-
-  override func setUp() async throws {
-    continueAfterFailure = false
-  }
+  private let app = XCUIApplication()
 
   /// Opens and closes on the same low-risk Results screen at 9 points, so the preview loops
   /// without a seam.
-  func testRecordPreview() throws {
-    app = XCUIApplication()
-    take = try PromoTake(app: app, tapLanding: Self.tapLanding)
+  @Test
+  func recordPreview() async throws {
+    let take = try PromoTake(app: app, tapLanding: Self.tapLanding)
     app.launchArguments = PromoLaunch(flags: ["UI-TESTING", "PROMO-RECORDING"]).arguments
     app.launch()
 
-    setUpOpeningShot()
+    try await setUpOpeningShot()
     try take.startRolling()
 
-    take.scene("opening") { take.hold(1.5) }
-    take.scene("climb") {
-      showQuestions()
-      for toggle in Self.climbToModerate { flip(toggle) }
+    await take.scene("opening") { await take.hold(1.5) }
+    try await take.scene("climb") {
+      try await showQuestions(using: take)
+      for toggle in Self.climbToModerate { try await flip(toggle, using: take) }
     }
-    take.scene("moderate") {
-      showResults(expecting: "MODERATE RISK")
-      take.hold(1.5)
+    try await take.scene("moderate") {
+      try await showResults(expecting: "MODERATE RISK", using: take)
+      await take.hold(1.5)
     }
-    take.scene("tip") {
-      showQuestions()
-      for toggle in Self.tipIntoHigh { flip(toggle) }
+    try await take.scene("tip") {
+      try await showQuestions(using: take)
+      for toggle in Self.tipIntoHigh { try await flip(toggle, using: take) }
     }
-    take.scene("high") {
-      showResults(expecting: "HIGH RISK")
-      take.hold(2.0)
+    try await take.scene("high") {
+      try await showResults(expecting: "HIGH RISK", using: take)
+      await take.hold(2.0)
     }
-    take.scene("unwind") {
-      showQuestions()
-      for toggle in (Self.climbToModerate + Self.tipIntoHigh).reversed() { flip(toggle) }
+    try await take.scene("unwind") {
+      try await showQuestions(using: take)
+      for toggle in (Self.climbToModerate + Self.tipIntoHigh).reversed() {
+        try await flip(toggle, using: take)
+      }
     }
-    take.scene("closing") {
-      showResults(expecting: "LOW RISK")
-      take.hold(1.5)
+    try await take.scene("closing") {
+      try await showResults(expecting: "LOW RISK", using: take)
+      await take.hold(1.5)
     }
 
     try take.finish()
@@ -82,41 +80,43 @@ final class PreviewRecording: XCTestCase {
 
   /// Sets the opening answers and shows Results, off camera, where scrolling to reach the toggles
   /// doesn't matter.
-  private func setUpOpeningShot() {
-    XCTAssert(app.buttons["ratingPicker"].waitForExistence(timeout: 10))
+  private func setUpOpeningShot() async throws {
+    try #require(await app.buttons["ratingPicker"].wait(timeout: 10))
     app.buttons["hoursPicker"].tap()
     app.buttons["hoursOver100"].tap()
 
     app.buttons["Questions"].firstMatch.tap()
     for toggle in Self.openingAnswers {
-      let control = app.collectionViews.firstMatch.makeVisible(element: app.switches[toggle])
-      XCTAssertNotNil(control, "\(toggle) is not in the questionnaire")
-      XCTAssert(control!.setSwitch(to: true, in: app), "\(toggle) did not switch on")
+      let control = try #require(
+        await app.collectionViews.firstMatch.makeVisible(element: app.switches[toggle]),
+        "\(toggle) is not in the questionnaire"
+      )
+      let didSwitch = await control.setSwitch(to: true, in: app)
+      try #require(didSwitch, "\(toggle) did not switch on")
     }
     scrollToTop()
     app.buttons["Results"].firstMatch.tap()
-    waitForRisk("LOW RISK")
-    Thread.sleep(forTimeInterval: 30)  // wait for the Apple Intelligence banner to self-dismiss
+    try await waitForRisk("LOW RISK")
+    // Wait for the Apple Intelligence banner to self-dismiss.
+    try await Task.sleep(for: .seconds(30))
   }
 
-  private func showQuestions() {
+  private func showQuestions(using take: PromoTake) async throws {
     restoreTabBar(showing: "Questions")
-    take.tap(app.buttons["Questions"].firstMatch, settle: Self.tabSettle)
+    await take.tap(app.buttons["Questions"].firstMatch, settle: Self.tabSettle)
   }
 
-  private func showResults(expecting riskLevel: String) {
+  private func showResults(expecting riskLevel: String, using take: PromoTake) async throws {
     restoreTabBar(showing: "Results")
-    take.tap(app.buttons["Results"].firstMatch, settle: Self.resultsSettle)
-    waitForRisk(riskLevel)
+    await take.tap(app.buttons["Results"].firstMatch, settle: Self.resultsSettle)
+    try await waitForRisk(riskLevel)
   }
 
-  private func flip(_ identifier: String) {
+  private func flip(_ identifier: String, using take: PromoTake) async throws {
     let toggle = app.switches[identifier]
-    XCTAssert(toggle.isHittable, "\(identifier) is not on screen without scrolling")
-    XCTAssert(
-      take.setSwitch(toggle, to: !toggle.isOn, settle: Self.tapSettle),
-      "\(identifier) did not switch"
-    )
+    try #require(toggle.isHittable, "\(identifier) is not on screen without scrolling")
+    let didSwitch = await take.setSwitch(toggle, to: !toggle.isOn, settle: Self.tapSettle)
+    try #require(didSwitch, "\(identifier) did not switch")
   }
 
   // MARK: - Helpers
@@ -128,12 +128,12 @@ final class PreviewRecording: XCTestCase {
     scrollToTop()
   }
 
-  private func waitForRisk(_ riskLevel: String) {
-    let settled = expectation(
-      for: NSPredicate(format: "label == %@", riskLevel),
-      evaluatedWith: app.staticTexts["riskLevelText"]
+  private func waitForRisk(_ riskLevel: String) async throws {
+    let settled = await app.staticTexts["riskLevelText"].waitFor(
+      NSPredicate(format: "label == %@", riskLevel),
+      timeout: 10
     )
-    wait(for: [settled], timeout: 10)
+    try #require(settled, "The risk level never became \(riskLevel)")
   }
 
   private func scrollToTop() {
@@ -143,4 +143,3 @@ final class PreviewRecording: XCTestCase {
     for _ in 0..<5 { collectionView.swipeDown() }
   }
 }
-// swiftlint:enable prefer_nimble

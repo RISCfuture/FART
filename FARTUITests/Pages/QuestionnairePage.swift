@@ -1,5 +1,3 @@
-import XCTest
-
 class QuestionnairePage: BasePage {
   lazy var pilotSection = PilotSectionPage(app: app)
   lazy var conditionsSection = ConditionsSectionPage(app: app)

@@ -1,26 +1,34 @@
-import XCTest
+import Testing
+import XCUIAutomation
 import XCUITestKit
 
-// swiftlint:disable prefer_nimble
-final class PilotProfileTests: FARTUITestCase {
+@MainActor
+@Suite
+struct PilotProfileTests {
+  let tabBar: TabBarPage
 
-  func testIFRConditionalFieldsVisibility() throws {
-    let profile = tabBar.goToPilotProfile()
+  init() async {
+    tabBar = await FARTApp.launch()
+  }
+
+  @Test
+  func `IFR conditional fields visibility`() async throws {
+    let profile = try await tabBar.goToPilotProfile()
 
     // Select IFR — pickers should appear
-    profile.selectIFR()
-    XCTAssertTrue(profile.isLowCeilingPickerVisible())
-    XCTAssertTrue(profile.isLowVisibilityPickerVisible())
+    try await profile.selectIFR()
+    try #require(await profile.isLowCeilingPickerVisible())
+    try #require(await profile.isLowVisibilityPickerVisible())
 
     // Switch back to VFR — pickers should disappear
-    profile.selectVFR()
-    profile.lowCeilingPicker.assertHidden()
-    profile.lowVisibilityPicker.assertHidden()
+    try await profile.selectVFR()
+    await profile.lowCeilingPicker.assertHidden()
+    await profile.lowVisibilityPicker.assertHidden()
 
     // Switch to IFR again — pickers should reappear
-    profile.selectIFR()
-    XCTAssertTrue(profile.isLowCeilingPickerVisible())
-    XCTAssertTrue(profile.isLowVisibilityPickerVisible())
+    try await profile.selectIFR()
+    try #require(await profile.isLowCeilingPickerVisible())
+    try #require(await profile.isLowVisibilityPickerVisible())
   }
 
   /// The thresholds are the one place in the app a pilot types a number rather than tapping one,
@@ -28,60 +36,64 @@ final class PilotProfileTests: FARTUITestCase {
   /// rewrote itself from that lagging value would mangle what was being typed, and one that never
   /// wrote would leave the questionnaire asking about the old threshold — neither of which shows
   /// up anywhere but here.
-  func testShortRunwayThresholdSurvivesTypingAndNavigation() throws {
-    let profile = tabBar.goToPilotProfile()
-    profile.enter("4550", into: profile.shortRunwayField)
-    XCTAssertEqual(profile.enteredNumber(in: profile.shortRunwayField), "4550")
+  @Test
+  func `Short runway threshold survives typing and navigation`() async throws {
+    let profile = try await tabBar.goToPilotProfile()
+    try await profile.enter("4550", into: profile.shortRunwayField)
+    let typedNumber = await profile.enteredNumber(in: profile.shortRunwayField)
+    try #require(typedNumber == "4550")
 
     // The threshold's whole purpose is the question it writes, so it has to have reached
     // preferences and not just the field it was typed into.
-    let questionnaire = tabBar.goToQuestionnaire()
-    XCTAssertEqual(questionnaire.airportSection.shortRunwayThreshold(), "4550")
+    let questionnaire = try await tabBar.goToQuestionnaire()
+    let threshold = await questionnaire.airportSection.shortRunwayThreshold()
+    try #require(threshold == "4550")
 
-    XCTAssertEqual(
-      tabBar.goToPilotProfile().enteredNumber(in: profile.shortRunwayField),
-      "4550"
+    let returnedNumber = try await tabBar.goToPilotProfile().enteredNumber(
+      in: profile.shortRunwayField
     )
+    try #require(returnedNumber == "4550")
   }
 
-  func testRatingAffectsRiskCategorization() throws {
+  @Test
+  func `Rating affects risk categorization`() async throws {
     // VFR <100h (defaults). Score 18 → VFR<100h MODERATE (>14)
-    let q = tabBar.goToQuestionnaire()
-    q.pilotSection
+    let q = try await tabBar.goToQuestionnaire()
+    try await q.pilotSection
       .setLessThan50InType(true)
       .setAfterWork(true)
       .setLessThan8HrSleep(true)
-    q.weatherSection.setNoDestWx(true)
+    try await q.weatherSection.setNoDestWx(true)
 
-    tabBar.goToResults()
+    try await tabBar.goToResults()
       .assertResults(score: "18", riskLevel: "MODERATE RISK")
 
     // Switch to IFR. Score stays 18 → IFR<100h LOW (≤20)
-    tabBar.goToPilotProfile()
+    try await tabBar.goToPilotProfile()
       .selectIFR()
 
-    tabBar.goToResults()
+    try await tabBar.goToResults()
       .assertResults(score: "18", riskLevel: "LOW RISK")
   }
 
-  func testHoursAffectsRiskCategorization() throws {
+  @Test
+  func `Hours affects risk categorization`() async throws {
     // VFR <100h (defaults). Score 18 → VFR<100h MODERATE (>14)
-    let q = tabBar.goToQuestionnaire()
-    q.pilotSection
+    let q = try await tabBar.goToQuestionnaire()
+    try await q.pilotSection
       .setLessThan50InType(true)
       .setAfterWork(true)
       .setLessThan8HrSleep(true)
-    q.weatherSection.setNoDestWx(true)
+    try await q.weatherSection.setNoDestWx(true)
 
-    tabBar.goToResults()
+    try await tabBar.goToResults()
       .assertResults(score: "18", riskLevel: "MODERATE RISK")
 
     // Switch to >100h. Score stays 18 → VFR>100h LOW (≤20)
-    tabBar.goToPilotProfile()
+    try await tabBar.goToPilotProfile()
       .selectOver100Hours()
 
-    tabBar.goToResults()
+    try await tabBar.goToResults()
       .assertResults(score: "18", riskLevel: "LOW RISK")
   }
 }
-// swiftlint:enable prefer_nimble

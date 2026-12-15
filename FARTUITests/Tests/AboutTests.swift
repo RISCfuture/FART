@@ -1,48 +1,56 @@
-import XCTest
+import Testing
+import XCUIAutomation
+import XCUITestKit
 
-// swiftlint:disable prefer_nimble
-final class AboutTests: FARTUITestCase {
+@MainActor
+@Suite
+struct AboutTests {
+  let tabBar: TabBarPage
 
-  func testAboutViewDisplaysCorrectContent() throws {
-    let about = tabBar.goToAbout()
+  init() async {
+    tabBar = await FARTApp.launch()
+  }
 
-    let description = about.descriptionText()
-    XCTAssertTrue(
+  @Test
+  func `About view displays correct content`() async throws {
+    let about = try await tabBar.goToAbout()
+
+    let description = try await about.descriptionText()
+    try #require(
       description.contains("FAA Safety Team"),
       "Expected description to mention FAA Safety Team"
     )
-    XCTAssertTrue(
+    try #require(
       description.contains("Flight Risk Assessment Tool"),
       "Expected description to mention Flight Risk Assessment Tool"
     )
 
-    let copyright = about.copyrightText()
-    XCTAssertTrue(
+    let copyright = try await about.copyrightText()
+    try #require(
       copyright.contains("Tim Morgan"),
       "Expected copyright to mention Tim Morgan"
     )
-    XCTAssertTrue(
+    try #require(
       copyright.contains("MIT License"),
       "Expected copyright to mention MIT License"
     )
 
-    let iconCredits = about.iconCreditsText()
-    XCTAssertTrue(
+    let iconCredits = try await about.iconCreditsText()
+    try #require(
       iconCredits.contains("Noun Project"),
       "Expected icon credits to mention Noun Project"
     )
 
-    let moreInfo = about.moreInfoButtonLabel()
-    XCTAssertTrue(
+    let moreInfo = try await about.moreInfoButtonLabel()
+    try #require(
       moreInfo.contains("FAAST FRAT"),
       "Expected more info button to mention FAAST FRAT"
     )
 
-    let sourceCode = about.viewSourceCodeButtonLabel()
-    XCTAssertTrue(
+    let sourceCode = try await about.viewSourceCodeButtonLabel()
+    try #require(
       sourceCode.contains("source code"),
       "Expected source code button to mention source code"
     )
   }
 }
-// swiftlint:enable prefer_nimble

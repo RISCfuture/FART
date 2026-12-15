@@ -1,4 +1,6 @@
-import XCTest
+import Foundation
+import Testing
+import XCUIAutomation
 import XCUITestKit
 
 class TabBarPage: BasePage {
@@ -31,87 +33,83 @@ class TabBarPage: BasePage {
   }
 
   @discardableResult
-  func goTo(tab: Tab) -> Self {
+  func goTo(tab: Tab) async throws -> Self {
     let button = tabButton(tab)
-    if !button.exists { reveal(tab) }
-    guard button.wait(timeout: 3) else {
-      XCTFail("No \(tab.rawValue) tab button")
-      return self
-    }
+    if !button.exists { await reveal(tab) }
+    try #require(await button.wait(timeout: 3), "No \(tab.rawValue) tab button")
     button.tap()
-    if !button.wait(for: \.isSelected, toEqual: true, timeout: 5) {
-      XCTFail("The \(tab.rawValue) tab was not selected")
-    }
+    let isSelected = await button.waitFor(NSPredicate(format: "isSelected == true"), timeout: 5)
+    try #require(isSelected, "The \(tab.rawValue) tab was not selected")
     return self
   }
 
   /// Brings a hidden tab button back on screen.
-  private func reveal(_ tab: Tab) {
+  private func reveal(_ tab: Tab) async {
     // iOS 26 tabBarMinimizeBehavior(.onScrollDown) collapses the iPhone tab bar after
     // scrolling a long form, hiding its individual buttons. Scrolling back to the top
     // restores it.
-    if app.collectionViews.firstMatch.exists { scrollToTop() }
+    if app.collectionViews.firstMatch.exists { await scrollToTop() }
 
     // On iPad the sidebar holding the tabs might be hidden.
     if isTwoColumnLayout && tab != .results && !tabButton(tab).exists {
-      showSidebar()
+      await showSidebar()
     }
   }
 
-  func goToPilotProfile() -> PilotProfilePage {
+  func goToPilotProfile() async throws -> PilotProfilePage {
     if isTwoColumnLayout {
       // Pilot is the default sidebar tab — check if already visible
       if !app.descendants(matching: .any)["ratingPicker"].exists {
-        goTo(tab: .pilot)
+        try await goTo(tab: .pilot)
       }
     } else {
-      goTo(tab: .pilot)
+      try await goTo(tab: .pilot)
     }
-    _ = waitForElement("ratingPicker", timeout: 30)
+    await waitForElement("ratingPicker", timeout: 30)
 
     // iOS 26 Liquid Glass: nudge the form content down so top-of-form
     // pickers clear the translucent navigation bar overlay.
-    app.scrollIntoSafeBand(app.buttons["ratingPicker"])
+    await app.scrollIntoSafeBand(app.buttons["ratingPicker"])
 
     return PilotProfilePage(app: app)
   }
 
-  func goToQuestionnaire() -> QuestionnairePage {
-    goTo(tab: .questions)
+  func goToQuestionnaire() async throws -> QuestionnairePage {
+    try await goTo(tab: .questions)
     // Confirm the tab switch by waiting for a questionnaire-specific element.
     // On iPad, stale picker menus from the Pilot Profile can block the tab switch.
     let firstToggle = app.switches["lessThan50InTypeToggle"]
-    if !firstToggle.wait(timeout: 5) {
+    if await !firstToggle.wait(timeout: 5) {
       // Dismiss any open menus/popovers, wait for the Questions tab to become
       // tappable again (the overlay blocks it), then retry.
       app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
-      tabButton(.questions).waitUntilHittable()
-      goTo(tab: .questions)
-      _ = firstToggle.wait(timeout: 10)
+      await tabButton(.questions).waitUntilHittable()
+      try await goTo(tab: .questions)
+      await firstToggle.wait(timeout: 10)
     }
-    _ = app.collectionViews.firstMatch.wait(timeout: 10)
-    scrollToTop()
+    await app.collectionViews.firstMatch.wait(timeout: 10)
+    await scrollToTop()
     return QuestionnairePage(app: app)
   }
 
-  func goToResults() -> ResultsPage {
+  func goToResults() async throws -> ResultsPage {
     if !isTwoColumnLayout {
-      goTo(tab: .results)
+      try await goTo(tab: .results)
     }
-    _ = waitForElement("scoreText", timeout: 10)
+    await waitForElement("scoreText", timeout: 10)
     return ResultsPage(app: app)
   }
 
-  func goToAbout() -> AboutPage {
-    goTo(tab: .about)
-    _ = waitForElement("aboutDescriptionText", timeout: 10)
+  func goToAbout() async throws -> AboutPage {
+    try await goTo(tab: .about)
+    await waitForElement("aboutDescriptionText", timeout: 10)
     return AboutPage(app: app)
   }
 
   // MARK: - iPad Sidebar
 
   /// Show the NavigationSplitView sidebar on iPad if it's hidden.
-  private func showSidebar() {
+  private func showSidebar() async {
     // If tab bar already visible in sidebar, no action needed
     if app.tabBars.firstMatch.exists { return }
 
@@ -121,7 +119,7 @@ class TabBarPage: BasePage {
       let backButton = navBar.buttons.firstMatch
       if backButton.exists {
         backButton.tap()
-        _ = app.tabBars.firstMatch.wait(timeout: 3)
+        await app.tabBars.firstMatch.wait(timeout: 3)
         return
       }
     }
@@ -130,6 +128,6 @@ class TabBarPage: BasePage {
     let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
     let end = app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.5))
     start.press(forDuration: 0.01, thenDragTo: end)
-    _ = app.tabBars.firstMatch.wait(timeout: 3)
+    await app.tabBars.firstMatch.wait(timeout: 3)
   }
 }

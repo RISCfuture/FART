@@ -1,4 +1,5 @@
-import XCTest
+import Testing
+import XCUIAutomation
 import XCUITestKit
 
 class ResultsPage: BasePage {
@@ -7,38 +8,30 @@ class ResultsPage: BasePage {
   /// value rather than its label.
   private var scoreElement: XCUIElement { app.descendants(matching: .any)["scoreText"] }
 
-  func riskLevel() -> String {
+  func riskLevel() async throws -> String {
     let element = app.staticTexts["riskLevelText"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 5), "Risk level text not found")
+    try #require(await element.wait(timeout: 5), "Risk level text not found")
     return element.label
   }
 
-  func riskDescription() -> String {
+  func riskDescription() async throws -> String {
     let element = app.staticTexts["riskDescriptionText"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(element.wait(timeout: 5), "Risk description text not found")
+    try #require(await element.wait(timeout: 5), "Risk description text not found")
     return element.label
   }
 
-  func assertResults(score: String, riskLevel expectedRisk: String) {
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(scoreElement.wait(timeout: 5), "Score gauge not found")
+  func assertResults(score: String, riskLevel expectedRisk: String) async throws {
+    try #require(await scoreElement.wait(timeout: 5), "Score gauge not found")
     let spokenScore = scoreElement.value as? String ?? ""
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertEqual(
-      digits(in: spokenScore),
-      score,
+    try #require(
+      digits(in: spokenScore) == score,
       "Expected score \(score) but got \(spokenScore)"
     )
 
     let riskElement = app.staticTexts["riskLevelText"]
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertTrue(riskElement.wait(timeout: 5), "Risk level text not found")
-    // swiftlint:disable:next prefer_nimble
-    XCTAssertEqual(
-      riskElement.label,
-      expectedRisk,
+    try #require(await riskElement.wait(timeout: 5), "Risk level text not found")
+    try #require(
+      riskElement.label == expectedRisk,
       "Expected \(expectedRisk) but got \(riskElement.label)"
     )
   }

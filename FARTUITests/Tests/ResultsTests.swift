@@ -1,103 +1,114 @@
-import XCTest
+import Testing
+import XCUIAutomation
+import XCUITestKit
 
-// swiftlint:disable prefer_nimble
-final class ResultsTests: FARTUITestCase {
+@MainActor
+@Suite
+struct ResultsTests {
+  let tabBar: TabBarPage
 
-  func testDefaultScoreAndRiskLevel() throws {
-    let results = tabBar.goToResults()
-    results.assertResults(score: "0", riskLevel: "LOW RISK")
+  init() async {
+    tabBar = await FARTApp.launch()
+  }
 
-    let description = results.riskDescription()
-    XCTAssertTrue(
+  @Test
+  func `Default score and risk level`() async throws {
+    let results = try await tabBar.goToResults()
+    try await results.assertResults(score: "0", riskLevel: "LOW RISK")
+
+    let description = try await results.riskDescription()
+    try #require(
       description.contains("in-the-green"),
       "Expected description to contain 'in-the-green'"
     )
   }
 
-  func testIFRApproachTypesAffectScore() throws {
+  @Test
+  func `IFR approach types affect score`() async throws {
     // IFR >100h
-    tabBar.goToPilotProfile()
+    try await tabBar.goToPilotProfile()
       .selectIFR()
       .selectOver100Hours()
 
-    let q = tabBar.goToQuestionnaire()
-    q.pilotSection.setLessThan50InType(true)
+    let q = try await tabBar.goToQuestionnaire()
+    try await q.pilotSection.setLessThan50InType(true)
 
     // Switch to IFR flight type (approach defaults to none +4)
-    q.weatherSection.selectIFR()
+    try await q.weatherSection.selectIFR()
 
     // Select precision(-2): 5 + (-2) = 3
-    q.weatherSection.selectApproachPrecision()
-    tabBar.goToResults()
+    try await q.weatherSection.selectApproachPrecision()
+    try await tabBar.goToResults()
       .assertResults(score: "3", riskLevel: "LOW RISK")
 
     // Select nonprecision(+3): 5 + 3 = 8
-    _ = tabBar.goToQuestionnaire()
-    q.weatherSection.selectApproachNonprecision()
-    tabBar.goToResults()
+    _ = try await tabBar.goToQuestionnaire()
+    try await q.weatherSection.selectApproachNonprecision()
+    try await tabBar.goToResults()
       .assertResults(score: "8", riskLevel: "LOW RISK")
 
     // Select circling(+7): 5 + 7 = 12
-    _ = tabBar.goToQuestionnaire()
-    q.weatherSection.selectApproachCircling()
-    tabBar.goToResults()
+    _ = try await tabBar.goToQuestionnaire()
+    try await q.weatherSection.selectApproachCircling()
+    try await tabBar.goToResults()
       .assertResults(score: "12", riskLevel: "LOW RISK")
 
     // Select none(+4): 5 + 4 = 9
-    _ = tabBar.goToQuestionnaire()
-    q.weatherSection.selectApproachNone()
-    tabBar.goToResults()
+    _ = try await tabBar.goToQuestionnaire()
+    try await q.weatherSection.selectApproachNone()
+    try await tabBar.goToResults()
       .assertResults(score: "9", riskLevel: "LOW RISK")
   }
 
-  func testModerateRiskShowsCorrectDescription() throws {
+  @Test
+  func `Moderate risk shows correct description`() async throws {
     // VFR >100h, score 21 → MODERATE
-    tabBar.goToPilotProfile()
+    try await tabBar.goToPilotProfile()
       .selectVFR()
       .selectOver100Hours()
 
-    let q = tabBar.goToQuestionnaire()
-    q.pilotSection
+    let q = try await tabBar.goToQuestionnaire()
+    try await q.pilotSection
       .setLessThan50InType(true)
       .setAfterWork(true)
       .setLessThan8HrSleep(true)
-    q.conditionsSection.setNight(true)
-    q.weatherSection.setVFRCeilingUnder3000(true)
+    try await q.conditionsSection.setNight(true)
+    try await q.weatherSection.setVFRCeilingUnder3000(true)
 
-    let results = tabBar.goToResults()
-    results.assertResults(score: "21", riskLevel: "MODERATE RISK")
+    let results = try await tabBar.goToResults()
+    try await results.assertResults(score: "21", riskLevel: "MODERATE RISK")
 
-    let description = results.riskDescription()
-    XCTAssertTrue(
+    let description = try await results.riskDescription()
+    try #require(
       description.contains("yellow"),
       "Expected description to contain 'yellow'"
     )
   }
 
-  func testHighRiskShowsCorrectDescription() throws {
+  @Test
+  func `High risk shows correct description`() async throws {
     // VFR >100h, score 27 → HIGH
-    tabBar.goToPilotProfile()
+    try await tabBar.goToPilotProfile()
       .selectVFR()
       .selectOver100Hours()
 
-    let q = tabBar.goToQuestionnaire()
-    q.pilotSection
+    let q = try await tabBar.goToQuestionnaire()
+    try await q.pilotSection
       .setLessThan50InType(true)
       .setAfterWork(true)
       .setLessThan8HrSleep(true)
-    q.conditionsSection
+    try await q.conditionsSection
       .setNight(true)
       .setStrongWinds(true)
       .setStrongCrosswinds(true)
 
-    let results = tabBar.goToResults()
-    results.assertResults(score: "27", riskLevel: "HIGH RISK")
+    let results = try await tabBar.goToResults()
+    try await results.assertResults(score: "27", riskLevel: "HIGH RISK")
 
-    let description = results.riskDescription()
-    XCTAssertTrue(
+    let description = try await results.riskDescription()
+    try #require(
       description.contains("red zone"),
       "Expected description to contain 'red zone'"
     )
   }
 }
-// swiftlint:enable prefer_nimble

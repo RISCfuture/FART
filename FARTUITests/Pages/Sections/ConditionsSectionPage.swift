@@ -1,25 +1,23 @@
-import XCTest
-
 class ConditionsSectionPage: BasePage {
 
   @discardableResult
-  func setNight(_ value: Bool) -> Self {
-    setToggle("nightToggle", to: value)
+  func setNight(_ value: Bool) async throws -> Self {
+    try await setToggle("nightToggle", to: value)
   }
 
   @discardableResult
-  func setStrongWinds(_ value: Bool) -> Self {
-    setToggle("strongWindsToggle", to: value)
+  func setStrongWinds(_ value: Bool) async throws -> Self {
+    try await setToggle("strongWindsToggle", to: value)
   }
 
   @discardableResult
-  func setStrongCrosswinds(_ value: Bool) -> Self {
-    setToggle("strongCrosswindsToggle", to: value)
+  func setStrongCrosswinds(_ value: Bool) async throws -> Self {
+    try await setToggle("strongCrosswindsToggle", to: value)
   }
 
   @discardableResult
-  func setMountainous(_ value: Bool) -> Self {
-    setToggle("mountainousToggle", to: value)
+  func setMountainous(_ value: Bool) async throws -> Self {
+    try await setToggle("mountainousToggle", to: value)
   }
 
   @discardableResult
@@ -28,8 +26,8 @@ class ConditionsSectionPage: BasePage {
     strongWinds: Bool = false,
     strongCrosswinds: Bool = false,
     mountainous: Bool = false
-  ) -> Self {
-    self
+  ) async throws -> Self {
+    try await self
       .setNight(night)
       .setStrongWinds(strongWinds)
       .setStrongCrosswinds(strongCrosswinds)
