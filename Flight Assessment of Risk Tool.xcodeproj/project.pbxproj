@@ -3,7 +3,7 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 100;
+	objectVersion = 110;
 	objects = {
 
 /* Begin PBXBuildFile section */
@@ -12,14 +12,14 @@
 		01D2507C266B436F009BECAA /* Defaults in Frameworks */ = {isa = PBXBuildFile; productRef = 01D2507B266B436F009BECAA /* Defaults */; };
 		01EB02DC2FCA2CEF007C3D1E /* XCUITestKit in Frameworks */ = {isa = PBXBuildFile; productRef = 01EB02DB2FCA2CEF007C3D1E /* XCUITestKit */; };
 		0A7E10012FD00001C0FFEE03 /* XCUIPromoKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0A7E10012FD00001C0FFEE02 /* XCUIPromoKit */; };
+		0A7E20012FD00002C0FFEE01 /* MeasurementKitUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 648A2B1CA80B1F02065B1835 /* MeasurementKitUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		0A7E20022FD00002C0FFEE01 /* MeasurementKitDefaults in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 37592CB9D7DE5CE212F1AB3C /* MeasurementKitDefaults */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 		489E73ACAF6A83C0CF4EDAAF /* MeasurementKit in Frameworks */ = {isa = PBXBuildFile; productRef = ACFF4DA931C4F35421B18B9B /* MeasurementKit */; };
 		48D0B190341B9A5BBFE75B51 /* MeasurementKitDefaults in Frameworks */ = {isa = PBXBuildFile; productRef = 37592CB9D7DE5CE212F1AB3C /* MeasurementKitDefaults */; };
 		5F2A9C41B0E7364D8A15C2E9 /* MeasurementKit in Frameworks */ = {isa = PBXBuildFile; productRef = B31D7A8E4C60F19D25AB6034 /* MeasurementKit */; };
 		6596F9CC75CE466A97B70D7A /* Sentry in Frameworks */ = {isa = PBXBuildFile; productRef = 9373A74ADA3745F38306B8B8 /* Sentry */; };
 		7DB405ABCC72E0CF299B15A7 /* MeasurementKitUI in Frameworks */ = {isa = PBXBuildFile; productRef = 648A2B1CA80B1F02065B1835 /* MeasurementKitUI */; };
 		C98296CBF439A09976EE642C /* MeasurementKitDefaults in Frameworks */ = {isa = PBXBuildFile; productRef = 68BCEFF731B735E3ADE4641F /* MeasurementKitDefaults */; };
-		0A7E20012FD00002C0FFEE01 /* MeasurementKitUI in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 648A2B1CA80B1F02065B1835 /* MeasurementKitUI */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		0A7E20022FD00002C0FFEE01 /* MeasurementKitDefaults in Embed Frameworks */ = {isa = PBXBuildFile; productRef = 37592CB9D7DE5CE212F1AB3C /* MeasurementKitDefaults */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -70,15 +70,9 @@
 		019A35D02E861E4C00F14F8C /* Exceptions for "Generate Screenshots" folder in "Generate Screenshots" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			platformFiltersByRelativePath = {
-				MacStoreScreenshots.swift = (
-					macos,
-				);
-				PreviewRecording.swift = (
-					ios,
-				);
-				StoreScreenshots.swift = (
-					ios,
-				);
+				MacStoreScreenshots.swift = (macos, );
+				PreviewRecording.swift = (ios, );
+				StoreScreenshots.swift = (ios, );
 			};
 			target = 019A35BD2E861E4C00F14F8C /* Generate Screenshots */;
 		};
@@ -329,7 +323,7 @@
 				015922592FCA2B45007FB6BB /* XCRemoteSwiftPackageReference "XCUITestKit" */,
 				D066E3FECFE0A66C45B50FF1 /* XCRemoteSwiftPackageReference "MeasurementKit" */,
 			);
-			preferredProjectObjectVersion = 100;
+			preferredProjectObjectVersion = 110;
 			productRefGroup = 01BE9C3F266AEBC00026C4ED /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -904,14 +898,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		0A7E10012FD00001C0FFEE01 /* XCRemoteSwiftPackageReference "XCUIPromoKit" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/RISCfuture/XCUIPromoKit";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 3.0.1;
-			};
-		};
 		015922592FCA2B45007FB6BB /* XCRemoteSwiftPackageReference "XCUITestKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/RISCfuture/XCUITestKit";
@@ -926,6 +912,14 @@
 			requirement = {
 				kind = upToNextMajorVersion;
 				minimumVersion = 9.0.9;
+			};
+		};
+		0A7E10012FD00001C0FFEE01 /* XCRemoteSwiftPackageReference "XCUIPromoKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/RISCfuture/XCUIPromoKit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.0.1;
 			};
 		};
 		A85C1CBD8C5042C695024A73 /* XCRemoteSwiftPackageReference "sentry-cocoa" */ = {
@@ -947,11 +941,6 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		0A7E10012FD00001C0FFEE02 /* XCUIPromoKit */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 0A7E10012FD00001C0FFEE01 /* XCRemoteSwiftPackageReference "XCUIPromoKit" */;
-			productName = XCUIPromoKit;
-		};
 		0159225A2FCA2B45007FB6BB /* XCUITestKit */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 015922592FCA2B45007FB6BB /* XCRemoteSwiftPackageReference "XCUITestKit" */;
@@ -971,6 +960,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 015922592FCA2B45007FB6BB /* XCRemoteSwiftPackageReference "XCUITestKit" */;
 			productName = XCUITestKit;
+		};
+		0A7E10012FD00001C0FFEE02 /* XCUIPromoKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0A7E10012FD00001C0FFEE01 /* XCRemoteSwiftPackageReference "XCUIPromoKit" */;
+			productName = XCUIPromoKit;
 		};
 		37592CB9D7DE5CE212F1AB3C /* MeasurementKitDefaults */ = {
 			isa = XCSwiftPackageProductDependency;
