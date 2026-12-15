@@ -190,8 +190,8 @@ importers:
   .:
     dependencies:
       xcuipromokit:
-        specifier: github:RISCfuture/XCUIPromoKit#semver:^3.0.1&path:/tooling
-        version: https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/f26b7852c555cd3018247ed413d2ceafc4d66047#path:/tooling(postcss@8.5.30)(supports-color@8.1.1)
+        specifier: github:RISCfuture/XCUIPromoKit#semver:^4.0.0&path:/tooling
+        version: https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/5a6922b429b177e18cdeea2a7c8e10ea4d51015d#path:/tooling(postcss@8.5.30)(supports-color@8.1.1)
 
 packages:
 
@@ -1795,9 +1795,9 @@ packages:
       utf-8-validate:
         optional: true
 
-  xcuipromokit@https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/f26b7852c555cd3018247ed413d2ceafc4d66047#path:/tooling:
-    resolution: {gitHosted: true, integrity: sha512-km8Lrb5j1UVHnkSAevTBriGefQI0Xj2eYA8tO3hSXShz4PDWEu3CtCF57qebUXFVC1Xq9xVTRLav4O6pdZA8lQ==, path: /tooling, tarball: https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/f26b7852c555cd3018247ed413d2ceafc4d66047}
-    version: 3.0.1
+  xcuipromokit@https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/5a6922b429b177e18cdeea2a7c8e10ea4d51015d#path:/tooling:
+    resolution: {gitHosted: true, integrity: sha512-hfit3+7l/iR0rGYYFJ4nP0BsVWfstU2LuDJXe/RHIvA3taWrBaFsd25/zQEjuqr1IqwtcdFzeed+7Qvp5MXlcg==, path: /tooling, tarball: https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/5a6922b429b177e18cdeea2a7c8e10ea4d51015d}
+    version: 4.0.0
     engines: {node: '>=26.14.0'}
     hasBin: true
 
@@ -3402,7 +3402,7 @@ snapshots:
 
   ws@8.23.0: {}
 
-  xcuipromokit@https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/f26b7852c555cd3018247ed413d2ceafc4d66047#path:/tooling(postcss@8.5.30)(supports-color@8.1.1):
+  xcuipromokit@https://codeload.github.com/RISCfuture/XCUIPromoKit/tar.gz/5a6922b429b177e18cdeea2a7c8e10ea4d51015d#path:/tooling(postcss@8.5.30)(supports-color@8.1.1):
     dependencies:
       '@remotion/bundler': 4.0.549(postcss@8.5.30)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@remotion/cli': 4.0.549(postcss@8.5.30)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(supports-color@8.1.1)

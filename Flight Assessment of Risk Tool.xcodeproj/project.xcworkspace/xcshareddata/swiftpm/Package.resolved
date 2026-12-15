@@ -51,8 +51,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/RISCfuture/XCUIPromoKit",
       "state" : {
-        "revision" : "f26b7852c555cd3018247ed413d2ceafc4d66047",
-        "version" : "3.0.1"
+        "revision" : "5a6922b429b177e18cdeea2a7c8e10ea4d51015d",
+        "version" : "4.0.0"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/RISCfuture/XCUITestKit",
       "state" : {
-        "revision" : "caf3e879ff9bb34e8351b1f90c66b232ebc48083",
-        "version" : "1.4.0"
+        "revision" : "f23a805d5946a7ab421dff53344087d26b131f02",
+        "version" : "2.0.0"
       }
     }
   ],
