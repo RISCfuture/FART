@@ -17,6 +17,13 @@
         "containerPath" : "container:Flight Assessment of Risk Tool.xcodeproj",
         "identifier" : "019A35BD2E861E4C00F14F8C",
         "name" : "Generate Screenshots"
+      },
+      "selectedTags" : {
+        "includeXCTests" : false,
+        "mode" : "or",
+        "tags" : [
+          ".promo"
+        ]
       }
     }
   ],

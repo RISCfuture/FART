@@ -8,7 +8,7 @@ import XCUITestKit
 /// the result bundle. `promokit mac-stills` exports them, and `promokit render` sets them on 16:10
 /// canvases; anywhere else, the test skips.
 @MainActor
-@Suite(.terminatesApp)
+@Suite(.terminatesApp, .tags(.promo))
 struct MacStoreScreenshots {
   /// The same pilot as the iOS captures, VFR with over 100 hours, set through the argument domain
   /// so the first-launch welcome window never opens.
