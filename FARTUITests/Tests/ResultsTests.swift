@@ -3,7 +3,7 @@ import XCUIAutomation
 import XCUITestKit
 
 @MainActor
-@Suite
+@Suite(.terminatesApp)
 struct ResultsTests {
   let tabBar: TabBarPage
 

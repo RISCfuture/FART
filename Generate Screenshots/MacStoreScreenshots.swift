@@ -8,7 +8,7 @@ import XCUITestKit
 /// the result bundle. `promokit mac-stills` exports them, and `promokit render` sets them on 16:10
 /// canvases; anywhere else, the test skips.
 @MainActor
-@Suite
+@Suite(.terminatesApp)
 struct MacStoreScreenshots {
   /// The same pilot as the iOS captures, VFR with over 100 hours, set through the argument domain
   /// so the first-launch welcome window never opens.
@@ -30,7 +30,6 @@ struct MacStoreScreenshots {
     defaults["NSRequiresAquaSystemAppearance"] = true
     app.launchArguments = PromoLaunch(flags: ["UI-TESTING"], defaults: defaults).arguments
     app.launch()
-    defer { app.terminate() }
 
     let window = try await mainWindow()
 

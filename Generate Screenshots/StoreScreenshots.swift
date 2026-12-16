@@ -7,7 +7,7 @@ import XCUITestKit
 /// Captures the stills `promo/storyboard.json` sets as App Store screenshots and cuts the
 /// creative assets from. `promokit stills` runs it; anywhere else, the test skips.
 @MainActor
-@Suite
+@Suite(.terminatesApp)
 final class StoreScreenshots {
   private var usesSplitView = false
 

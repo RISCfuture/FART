@@ -60,7 +60,7 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/RISCfuture/XCUITestKit",
       "state" : {
-        "revision" : "f23a805d5946a7ab421dff53344087d26b131f02",
+        "revision" : "fc19c4a6b777d4b32f399791b35fca3f35901167",
         "version" : "2.0.0"
       }
     }

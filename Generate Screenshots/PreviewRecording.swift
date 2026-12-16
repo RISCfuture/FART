@@ -13,7 +13,7 @@ import XCUITestKit
 /// on screen. Points are for a VFR pilot with over 100 hours: low up to 20, moderate to 25, high
 /// from 26.
 @MainActor
-@Suite
+@Suite(.terminatesApp)
 struct PreviewRecording {
   private static let tapSettle: TimeInterval = 0.6
   private static let tabSettle: TimeInterval = 1.2
