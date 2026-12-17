@@ -10,6 +10,10 @@ sense with its formatting will read badly in one of the two places.
 
 Versions before 1.4 predate this file; their notes live only on App Store Connect.
 
+## 2.0.2
+
+- Flight ART asks once for your age range, as California law requires. It doesn't use or keep your answer.
+
 ## 2.0.1
 
 - Unfolding iPhone Duo or resizing the window on iPad keeps you on the tab you were using, instead

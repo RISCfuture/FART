@@ -39,6 +39,7 @@ struct ContentView: View {
       macOSLayout
         .restoringAnswers(of: questionnaire)
         .recomputingScore(for: questionnaire)
+        .requestsAgeRangeOnce(isEnabled: isAgeRangeRequestEnabled)
     #else
       iOSLayout
         .sheet(item: $webLink) { link in
@@ -46,6 +47,20 @@ struct ContentView: View {
         }
         .restoringAnswers(of: questionnaire)
         .recomputingScore(for: questionnaire)
+        .requestsAgeRangeOnce(isEnabled: isAgeRangeRequestEnabled)
+    #endif
+  }
+
+  /// Whether this launch is a real one, as opposed to a UI test, unit-test host or preview. The
+  /// age-range entitlement exists only on iOS and macOS.
+  private var isAgeRangeRequestEnabled: Bool {
+    #if os(visionOS)
+      false
+    #else
+      let info = ProcessInfo.processInfo
+      return !info.arguments.contains("UI-TESTING")
+        && info.environment["XCTestConfigurationFilePath"] == nil
+        && info.environment["XCODE_RUNNING_FOR_PREVIEWS"] != "1"
     #endif
   }
 
